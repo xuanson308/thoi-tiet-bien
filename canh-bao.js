@@ -1,5 +1,5 @@
-/* Bộ gửi thông báo thời tiết biển, chạy trên GitHub Actions vài lần mỗi ngày.
-   - Lần chạy đầu tiên từ 5h sáng (giờ VN): gửi bản tóm tắt 3 ngày của tuyến.
+/* Bộ gửi thông báo thời tiết biển, chạy trên GitHub Actions mỗi giờ.
+   - Lần chạy đầu tiên từ 6h sáng (giờ VN): gửi bản tóm tắt 3 ngày của tuyến.
    - Các lần sau: chỉ gửi khi xuất hiện điểm biển động mới (chưa báo).
    Chạy thử không gửi: DRY=1 node canh-bao.js · ép gửi tóm tắt: SANG=1 node canh-bao.js */
 'use strict';
@@ -17,9 +17,9 @@ function gioVN() { const d = new Date(Date.now() + 7 * 3600000); return {ngay: d
 function tenNgay(n, j) { if (j === 0) return 'Hôm nay'; if (j === 1) return 'Ngày mai'; const p = n.split('-'); return THU[new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()] + ' ' + p[2] + '/' + p[1]; }
 
 async function layJson(u) {
-  for (let lan = 1; lan <= 3; lan++) {
-    try { const r = await fetch(u); if (r.ok) return await r.json(); } catch (e) {}
-    await new Promise((x) => setTimeout(x, 5000 * lan));
+  for (let lan = 1; lan <= 5; lan++) {
+    try { const r = await fetch(u); if (r.ok) return await r.json(); console.log('Lần ' + lan + ': HTTP ' + r.status); } catch (e) { console.log('Lần ' + lan + ': ' + e.message); }
+    await new Promise((x) => setTimeout(x, 15000 * lan));
   }
   throw new Error('Không tải được ' + u);
 }
@@ -40,7 +40,7 @@ async function gui(kenh, tieuDe, noiDung, uuTien) {
   const nay = gioVN();
   const u = C.duongDan();
   const dl = C.gop(await layJson(u.gio), await layJson(u.song));
-  const diem = C.tuyen(ch.tu, ch.den);
+  const diem = C.DIEM; /* cả 2 tuyến Quảng Ngãi → TP HCM và → Cần Thơ */
   const ngay = [];
   dl.gio.forEach((t) => { const n = t.slice(0, 10); if (n >= nay.ngay && ngay.indexOf(n) < 0) ngay.push(n); });
   const ba = ngay.slice(0, 3);
@@ -55,7 +55,7 @@ async function gui(kenh, tieuDe, noiDung, uuTien) {
     });
     return {n, j, muc, song, gio, dong};
   });
-  const ten = C.DIEM.find((p) => p.id === ch.tu).ten + ' → ' + C.DIEM.find((p) => p.id === ch.den).ten;
+  const ten = 'Quảng Ngãi → TP HCM, Cần Thơ';
   function dongNgay(d) {
     if (!d.muc) return tenNgay(d.n, d.j) + ': êm, sóng tới ' + C.so(d.song, 1) + ' m';
     return tenNgay(d.n, d.j) + ': ' + C.MUC_TEN[d.muc].toLowerCase() + ' ở ' + d.dong.map((x) => x.p.ten).join(', ') +
@@ -63,7 +63,7 @@ async function gui(kenh, tieuDe, noiDung, uuTien) {
   }
   const mucMax = Math.max(0, ...ngayTT.map((d) => d.muc));
 
-  if ((db.sang !== nay.ngay && nay.gio >= 5) || process.env.SANG) {
+  if ((db.sang !== nay.ngay && nay.gio >= 6) || process.env.SANG) {
     const hn = ngayTT[0];
     await gui(ch.kenh, (hn.muc ? C.MUC_TEN[hn.muc] : 'Biển êm') + ' hôm nay · ' + ten, ngayTT.map(dongNgay).join('\n'), mucMax === 2 ? 4 : 3);
     db.sang = nay.ngay; db.da = khoa;

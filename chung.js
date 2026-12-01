@@ -1,23 +1,18 @@
 /* Dùng chung cho trang xem (index.html) và bộ gửi thông báo (canh-bao.js) */
 (function (g) {
   'use strict';
-  /* Các điểm dọc bờ biển, xếp từ Bắc vào Nam rồi vòng sang vịnh Thái Lan. Tọa độ ngoài khơi gần cảng để có số liệu sóng. */
+  /* Các điểm dọc 2 tuyến của tàu, xếp theo chiều đi. Tọa độ ngoài khơi gần cảng để có số liệu sóng. */
   var DIEM = [
-    {id:'qn',  ten:'Quảng Ninh',           lat:20.85, lon:107.35},
-    {id:'hp',  ten:'Hải Phòng',            lat:20.70, lon:106.95},
-    {id:'vbb', ten:'Giữa vịnh Bắc Bộ',     lat:19.80, lon:107.20},
-    {id:'ns',  ten:'Nghi Sơn',             lat:19.30, lon:106.00},
-    {id:'va',  ten:'Vũng Áng',             lat:18.10, lon:106.55},
-    {id:'cc',  ten:'Vùng biển Cồn Cỏ',     lat:17.10, lon:107.50},
-    {id:'dn',  ten:'Đà Nẵng',              lat:16.15, lon:108.35},
-    {id:'dq',  ten:'Dung Quất',            lat:15.45, lon:109.00},
-    {id:'qnh', ten:'Quy Nhơn',             lat:13.75, lon:109.35},
-    {id:'nt',  ten:'Nha Trang',            lat:12.20, lon:109.35},
-    {id:'pt',  ten:'Vùng biển Phan Thiết', lat:10.85, lon:108.45},
-    {id:'vt',  ten:'Vũng Tàu',             lat:10.25, lon:107.10},
-    {id:'cd',  ten:'Côn Đảo',              lat:8.70,  lon:106.60},
-    {id:'cm',  ten:'Mũi Cà Mau',           lat:8.40,  lon:104.75},
-    {id:'pq',  ten:'Phú Quốc',             lat:9.90,  lon:103.90}
+    {id:'qng', ten:'Quảng Ngãi',    lat:15.45, lon:109.00},
+    {id:'qnh', ten:'Quy Nhơn',      lat:13.75, lon:109.35},
+    {id:'nt',  ten:'Nha Trang',     lat:12.20, lon:109.35},
+    {id:'pt',  ten:'Phan Thiết',    lat:10.85, lon:108.45},
+    {id:'vt',  ten:'Vũng Tàu',      lat:10.25, lon:107.10},
+    {id:'da',  ten:'Cửa Định An',   lat:9.45,  lon:106.55}
+  ];
+  var TUYEN = [
+    {id:'hcm', ten:'TP HCM',  diem:['qng','qnh','nt','pt','vt']},
+    {id:'ct',  ten:'Cần Thơ', diem:['qng','qnh','nt','pt','vt','da']}
   ];
   var CAP = [1,6,12,20,29,39,50,62,75,89,103,118];
   var HUONG = ['Bắc','Đông Bắc','Đông','Đông Nam','Nam','Tây Nam','Tây','Tây Bắc'];
@@ -33,12 +28,9 @@
     return 0;
   }
   function so(x, n) { return x == null ? '–' : x.toFixed(n).replace('.', ','); }
-  function tuyen(tu, den) {
-    var a = -1, b = -1;
-    DIEM.forEach(function (p, i) { if (p.id === tu) a = i; if (p.id === den) b = i; });
-    if (a < 0 || b < 0) { a = 0; b = DIEM.length - 1; }
-    var ds = DIEM.slice(Math.min(a, b), Math.max(a, b) + 1);
-    return a > b ? ds.reverse() : ds;
+  function tuyen(id) {
+    var t = TUYEN.filter(function (x) { return x.id === id; })[0] || TUYEN[0];
+    return t.diem.map(function (d) { return DIEM.filter(function (p) { return p.id === d; })[0]; });
   }
   function duongDan() {
     var la = DIEM.map(function (p) { return p.lat; }).join(',');
@@ -77,6 +69,6 @@
     return kq;
   }
 
-  var C = {DIEM:DIEM, MUC_TEN:MUC_TEN, capGio:capGio, tenHuong:tenHuong, mucGio:mucGio, so:so, tuyen:tuyen, duongDan:duongDan, gop:gop, tomTat:tomTat};
+  var C = {DIEM:DIEM, TUYEN:TUYEN, MUC_TEN:MUC_TEN, capGio:capGio, tenHuong:tenHuong, mucGio:mucGio, so:so, tuyen:tuyen, duongDan:duongDan, gop:gop, tomTat:tomTat};
   if (typeof module !== 'undefined' && module.exports) module.exports = C; else g.CHUNG = C;
 })(this);
