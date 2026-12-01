@@ -2,8 +2,8 @@ name: Canh bao bien
 
 on:
   schedule:
-    # Giờ UTC: 23h = 6h sáng VN, rồi 9h, 12h, 15h, 18h, 21h giờ VN
-    - cron: "0 23,2,5,8,11,14 * * *"
+    # Mỗi giờ, phút 17 (GitHub hay bỏ lượt chạy đúng đầu giờ). Bản tóm tắt gửi ở lượt đầu tiên từ 6h sáng VN.
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
