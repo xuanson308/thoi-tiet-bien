@@ -22,7 +22,8 @@
   function tenHuong(d) { return d == null ? '' : HUONG[Math.round(d / 45) % 8]; }
   /* 0 êm · 1 biển động (gió cấp 6, giật cấp 8, sóng 2 m) · 2 động mạnh (gió cấp 8, giật cấp 10, sóng 3,5 m) */
   function mucGio(gio, giat, song) {
-    var c = capGio(gio) || 0, g2 = capGio(giat) || 0, s = song || 0;
+    /* sóng xét theo số đã làm tròn 1 chữ số, khớp với số hiện trên trang (2,0 m là biển động) */
+    var c = capGio(gio) || 0, g2 = capGio(giat) || 0, s = song == null ? 0 : Math.round(song * 10) / 10;
     if (c >= 8 || g2 >= 10 || s >= 3.5) return 2;
     if (c >= 6 || g2 >= 8 || s >= 2) return 1;
     return 0;
