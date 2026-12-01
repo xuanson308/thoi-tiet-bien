@@ -38,7 +38,8 @@
     var chung = 'latitude=' + la + '&longitude=' + lo + '&timezone=Asia%2FBangkok&forecast_days=7';
     return {
       gio: 'https://api.open-meteo.com/v1/forecast?' + chung + '&models=ecmwf_ifs&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation',
-      song: 'https://marine-api.open-meteo.com/v1/marine?' + chung + '&hourly=wave_height,wave_direction,wave_period'
+      /* sóng theo ECMWF WAM, đúng mô hình sóng Windy hiển thị */
+      song: 'https://marine-api.open-meteo.com/v1/marine?' + chung + '&models=ecmwf_wam&hourly=wave_height,wave_direction,wave_period'
     };
   }
   /* Gộp 2 kết quả Open-Meteo thành {gio:[giờ], diem:{id:{gio,huong,giat,mua,song}}} */

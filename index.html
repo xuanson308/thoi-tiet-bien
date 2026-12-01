@@ -116,18 +116,6 @@ a{color:var(--nhan);text-decoration:none;font-weight:600}
 
   <div class="ds" id="ds"></div>
 
-  <div class="tb">
-    <button class="tb-dau" id="tb-dau" type="button" aria-expanded="false"><span>Nhận thông báo trên iPhone</span><span>›</span></button>
-    <div class="tb-than" id="tb-than" hidden>
-      <ol>
-        <li>Cài app <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">ntfy</a></li>
-        <li>Trong app bấm <b>+</b>, dán tên kênh, bấm <b>Subscribe</b></li>
-      </ol>
-      <div class="kenh"><code id="kenh">tau-bien</code><button type="button" id="chep">Chép</button></div>
-      <div>Báo lúc 6h sáng cho cả 2 tuyến, và ngay khi có biển động mới.</div>
-    </div>
-  </div>
-
   <div class="chan" id="chan"></div>
 </div>
 
@@ -171,9 +159,9 @@ function taiSoLieu(){
 }
 
 function veChan(){
-  var s = 'Mô hình ECMWF, như Windy';
-  if (dl) { var d = new Date(dl.luc); s += ' · ' + hai(d.getHours()) + ':' + hai(d.getMinutes()); }
-  el('chan').innerHTML = s + ' · <a href="https://nchmf.gov.vn" target="_blank" rel="noopener">Tin bão</a>';
+  if (!dl) { el('chan').textContent = ''; return; }
+  var d = new Date(dl.luc);
+  el('chan').textContent = 'Cập nhật ' + hai(d.getHours()) + ':' + hai(d.getMinutes());
 }
 function veTab(){
   el('tab').innerHTML = C.TUYEN.map(function(t){
@@ -228,11 +216,6 @@ el('lammoi').addEventListener('click', taiSoLieu);
 el('tab').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; tuyenChon = b.getAttribute('data-t'); ghiKho(KHOA_TUYEN, tuyenChon); veTab(); ve(); });
 el('bay').addEventListener('click', function(e){ var b = e.target.closest('.ngay'); if (!b) return; ngayChon = +b.getAttribute('data-j'); ve(); });
 el('ds').addEventListener('click', function(e){ var b = e.target.closest('.hang'); if (!b) return; var id = b.getAttribute('data-id'); moRong[id] = !moRong[id]; ve(); });
-el('tb-dau').addEventListener('click', function(){ var mo = el('tb-than').hidden; el('tb-than').hidden = !mo; this.setAttribute('aria-expanded', mo); });
-el('chep').addEventListener('click', function(){
-  var t = el('kenh').textContent, b = this;
-  if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ b.textContent = 'Đã chép'; setTimeout(function(){ b.textContent = 'Chép'; }, 1500); }, function(){});
-});
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && (!dl || Date.now() - dl.luc > 3600000)) taiSoLieu(); });
 
 (function(){
@@ -241,7 +224,6 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden &
   var luu = docKho(KHOA_DL); if (luu && luu.gio && luu.diem) { dl = luu; ve(); }
   veChan();
   if (!dl || Date.now() - dl.luc > 3600000) taiSoLieu();
-  fetch('cau-hinh.json', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(c){ el('kenh').textContent = c.kenh; }).catch(function(){});
 })();
 </script>
 </body>
