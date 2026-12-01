@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Bố cục: một cột. Chọn tuyến → trạng thái ngày đang chọn → 7 ngày (chấm màu) → các điểm trên tuyến → thông báo (thu gọn) */
+/* Bố cục: một cột. Chọn tuyến → trạng thái ngày đang chọn → 7 ngày (chấm màu) → các điểm trên tuyến. Nút bút chì: sửa tuyến */
 :root{
   --nen:#f4f7f9; --the:#ffffff; --chu:#0f2233; --mo:#6b7f90; --vien:#e6ecf0; --nhan:#0a5c8a;
   --em:#1b8a68; --dong:#c27400; --manh:#c8372d;
@@ -36,17 +36,20 @@ body{margin:0;background:var(--nen);color:var(--chu);font-family:var(--font);fon
 .khung{max-width:520px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:16px 40px;display:flex;flex-direction:column;gap:28px}
 .so{font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
-button:focus-visible,a:focus-visible{outline:2px solid var(--nhan);outline-offset:3px;border-radius:8px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--nhan);outline-offset:3px;border-radius:8px}
 a{color:var(--nhan);text-decoration:none;font-weight:600}
 
 /* Chọn tuyến */
-.dau{display:flex;align-items:center;gap:12px}
-.tab{flex:1;display:grid;grid-template-columns:1fr 1fr;background:var(--vien);border-radius:12px;padding:3px}
-.tab button{padding:9px 0;border-radius:9px;font-weight:500;color:var(--mo);font-size:15px}
+.dau{display:flex;align-items:center;gap:6px}
+.tab{flex:1;min-width:0;display:flex;background:var(--vien);border-radius:12px;padding:3px;overflow-x:auto;scrollbar-width:none}
+.tab::-webkit-scrollbar{display:none}
+.tab button{flex:1 0 auto;padding:9px 12px;border-radius:9px;font-weight:500;color:var(--mo);font-size:15px;white-space:nowrap}
 .tab button[aria-pressed="true"]{background:var(--the);color:var(--chu);font-weight:600;box-shadow:0 1px 2px rgba(15,34,51,.1)}
-.lammoi{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mo);flex:none}
-.lammoi svg{width:20px;height:20px}
-.lammoi.quay svg{animation:quay 1s linear infinite}
+.tab .them-tuyen{color:var(--nhan);font-weight:600;font-size:20px;line-height:1;flex:0 0 auto;padding:6px 12px}
+.icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mo);flex:none}
+.icon svg{width:20px;height:20px}
+.icon[aria-pressed="true"]{background:var(--the);color:var(--nhan)}
+.quay svg{animation:quay 1s linear infinite}
 @keyframes quay{to{transform:rotate(360deg)}}
 
 /* Trạng thái */
@@ -67,39 +70,45 @@ a{color:var(--nhan);text-decoration:none;font-weight:600}
 
 /* Các điểm */
 .ds{background:var(--the);border-radius:18px;overflow:hidden}
-.diem + .diem{border-top:1px solid var(--vien)}
+.diem + .diem,.ds > .them,.ds > .khung-form{border-top:1px solid var(--vien)}
 .hang{width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;text-align:left}
 .hang .ten{flex:1;min-width:0;font-weight:500}
 .hang .so{font-weight:600}
 .hang .don{color:var(--mo);font-weight:400;font-size:13px;margin-left:2px}
+.hang .bo{color:var(--manh);font-weight:600;font-size:14px}
 .chi-tiet{padding:0 18px 16px 38px;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--mo)}
 .chi-tiet b{color:var(--chu);font-weight:600}
 .gio-list{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px}
 .gio-list .so{color:var(--chu)}
 .gio-list .canh{color:var(--dong);font-weight:600}
 
-/* Thông báo */
-.tb{background:var(--the);border-radius:18px;overflow:hidden}
-.tb-dau{width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px 18px;font-weight:500}
-.tb-dau span:last-child{color:var(--mo);transition:transform .2s}
-.tb-dau[aria-expanded="true"] span:last-child{transform:rotate(90deg)}
-.tb-than{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px;font-size:14px;color:var(--mo)}
-.tb-than ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
-.tb-than b{color:var(--chu);font-weight:600}
-.kenh{display:flex;align-items:center;gap:8px;background:var(--nen);border-radius:12px;padding:10px 12px}
-.kenh code{flex:1;min-width:0;overflow-wrap:anywhere;font-family:ui-monospace,Menlo,monospace;color:var(--chu)}
-.kenh button{color:var(--nhan);font-weight:600}
+/* Sửa tuyến */
+.them{width:100%;padding:16px 18px;text-align:left;color:var(--nhan);font-weight:600}
+.form{padding:16px 18px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.form label{display:flex;flex-direction:column;gap:6px;color:var(--mo);font-weight:500}
+.form input,.form select{font:inherit;font-size:16px;color:var(--chu);background:var(--nen);border:1px solid var(--vien);border-radius:10px;padding:10px 12px;width:100%}
+.form .goi{font-size:12px;color:var(--mo);font-weight:400}
+.nut-hang{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.nut{padding:9px 16px;border-radius:10px;font-weight:600;font-size:14px}
+.nut.chinh{background:var(--nhan);color:var(--the)}
+.nut.phu{color:var(--mo)}
+.nut.do{color:var(--manh)}
+.bao-loi{color:var(--manh);font-size:13px}
+.xoa-tuyen{align-self:center;color:var(--manh);font-size:14px;font-weight:600;padding:8px}
 
 .loi{font-size:14px;color:var(--manh)}
 .chan{font-size:12px;color:var(--mo);text-align:center;line-height:1.6}
-@media (prefers-reduced-motion:reduce){.lammoi.quay svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.quay svg{animation:none}}
 </style>
 </head>
 <body>
 <div class="khung">
   <div class="dau">
-    <div class="tab" id="tab" role="group" aria-label="Tuyến từ Quảng Ngãi"></div>
-    <button class="lammoi" id="lammoi" type="button" aria-label="Làm mới">
+    <div class="tab" id="tab" role="group" aria-label="Tuyến"></div>
+    <button class="icon" id="sua" type="button" aria-label="Sửa tuyến" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    </button>
+    <button class="icon" id="lammoi" type="button" aria-label="Làm mới">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
     </button>
   </div>
@@ -116,6 +125,8 @@ a{color:var(--nhan);text-decoration:none;font-weight:600}
 
   <div class="ds" id="ds"></div>
 
+  <button class="xoa-tuyen" id="xoa-tuyen" type="button" hidden>Xoá tuyến này</button>
+
   <div class="chan" id="chan"></div>
 </div>
 
@@ -124,14 +135,17 @@ a{color:var(--nhan);text-decoration:none;font-weight:600}
 <script>
 'use strict';
 var C = window.CHUNG;
-var KHOA_DL = 'tbien-du-lieu-3', KHOA_TUYEN = 'tbien-tuyen-2';
+var MAY_CHU = 'https://canh-bao-bien.son824540.workers.dev';
+var KHOA_DL = 'tbien-du-lieu-4', KHOA_TUYEN = 'tbien-tuyen-3', KHOA_CH = 'tbien-cau-hinh', KHOA_MA = 'tbien-ma-sua';
 var THU = ['CN','T2','T3','T4','T5','T6','T7'];
 var THU_DAI = ['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
-var dl = null, tuyenChon = 'hcm', ngayChon = 0, moRong = {};
+var dl = null, tuyenChon = 'hp', ngayChon = 0, moRong = {};
+var dangSua = false, form = null, hoiBo = null, hoiXoa = false, loiForm = '', dangLuu = false;
 
 function docKho(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
 function ghiKho(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 function el(id){ return document.getElementById(id); }
+function thoat(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function hai(n){ return (n < 10 ? '0' : '') + n; }
 function gioNay(){ var d = new Date(); return d.getFullYear() + '-' + hai(d.getMonth()+1) + '-' + hai(d.getDate()) + 'T' + hai(d.getHours()) + ':00'; }
 function nhanNgay(n){
@@ -144,12 +158,13 @@ function cacNgay(){
   dl.gio.forEach(function(t){ var n = t.slice(0,10); if (n >= hn && ds.indexOf(n) < 0) ds.push(n); });
   return ds;
 }
+function layJson(x){ return fetch(x).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }); }
 
+/* ---------- Số liệu ---------- */
 function taiSoLieu(){
   var nut = el('lammoi'); nut.classList.add('quay'); nut.disabled = true;
   var u = C.duongDan();
-  function lay(x){ return fetch(x).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }); }
-  Promise.all([lay(u.gio), lay(u.song)]).then(function(kq){
+  Promise.all([layJson(u.gio), layJson(u.song)]).then(function(kq){
     dl = C.gop(kq[0], kq[1]); dl.luc = Date.now(); ghiKho(KHOA_DL, dl);
     el('loi').hidden = true; ve();
   }).catch(function(){
@@ -158,7 +173,18 @@ function taiSoLieu(){
     if (!dl) el('tt-chu').textContent = 'Chưa có số liệu';
   }).then(function(){ nut.classList.remove('quay'); nut.disabled = false; veChan(); });
 }
+/* Lấy danh sách tuyến mới nhất từ máy chủ; đổi điểm thì tải lại số liệu */
+function taiCauHinh(){
+  return layJson(MAY_CHU + '/cau-hinh').then(function(c){ apCauHinh(c); }).catch(function(){});
+}
+function apCauHinh(c){
+  C.datCauHinh(c); ghiKho(KHOA_CH, C.cauHinh);
+  if (!C.TUYEN.some(function(t){ return t.id === tuyenChon; })) tuyenChon = C.TUYEN[0].id;
+  veTab();
+  if (!dl || dl.khoa !== C.khoaDiem()) taiSoLieu(); else ve();
+}
 
+/* ---------- Vẽ ---------- */
 function veChan(){
   if (!dl) { el('chan').textContent = ''; return; }
   var d = new Date(dl.luc);
@@ -166,11 +192,15 @@ function veChan(){
 }
 function veTab(){
   el('tab').innerHTML = C.TUYEN.map(function(t){
-    return '<button type="button" data-t="' + t.id + '" aria-pressed="' + (t.id === tuyenChon) + '">' + t.ten + '</button>';
-  }).join('');
+    return '<button type="button" data-t="' + thoat(t.id) + '" aria-pressed="' + (t.id === tuyenChon) + '">' + thoat(t.ten) + '</button>';
+  }).join('') + (dangSua ? '<button type="button" class="them-tuyen" data-them-tuyen="1" aria-label="Thêm tuyến">+</button>' : '');
 }
 function ve(){
-  if (!dl) return;
+  el('sua').setAttribute('aria-pressed', dangSua);
+  el('xoa-tuyen').hidden = !dangSua || C.TUYEN.length < 2;
+  el('xoa-tuyen').textContent = hoiXoa ? 'Bấm lần nữa để xoá tuyến ' + (C.TUYEN.filter(function(t){ return t.id === tuyenChon; })[0] || {}).ten : 'Xoá tuyến này';
+  if (form && form.loai === 'tuyen') { veForm(); return; }
+  if (!dl) { if (dangSua) veDanhSach([], [], 0); return; }
   var diem = C.tuyen(tuyenChon), ngay = cacNgay(), nay = gioNay();
   if (ngayChon >= ngay.length) ngayChon = 0;
   var tt = {};
@@ -190,22 +220,29 @@ function ve(){
   el('tt').className = 'tt m' + muc;
   el('tt-ngay').textContent = nhanNgay(ngay[j]).dai;
   el('tt-chu').textContent = C.MUC_TEN[muc];
-  el('tt-phu').textContent = song == null ? '' : 'Sóng tới ' + C.so(song,1) + ' m · gió tới cấp ' + C.capGio(gio);
-
-  el('ds').innerHTML = diem.map(function(p){
-    var t = tt[p.id][j];
-    return '<div class="diem"><button class="hang" type="button" data-id="' + p.id + '" aria-expanded="' + !!moRong[p.id] + '">' +
-      '<i class="cham c' + t.muc + '"></i><span class="ten">' + p.ten + '</span><span class="so">' + C.so(t.song,1) + '<span class="don">m</span></span></button>' +
-      (moRong[p.id] ? chiTiet(p, ngay[j], t, j === 0 ? nay : null) : '') + '</div>';
+  el('tt-phu').textContent = song == null ? '' : 'Sóng tới ' + C.so(Math.round(song * 10) / 10, 1) + ' m · gió tới cấp ' + C.capGio(gio);
+  veDanhSach(diem, ngay, j, tt, nay);
+}
+function veDanhSach(diem, ngay, j, tt, nay){
+  var html = diem.map(function(p){
+    var t = tt ? tt[p.id][j] : {muc:0, song:null};
+    var phai = dangSua ? (hoiBo === p.id ? '<span class="bo">Bỏ?</span>' : '<span class="bo">Bỏ</span>')
+                       : '<span class="so">' + C.so(t.song == null ? null : Math.round(t.song * 10) / 10, 1) + '<span class="don">m</span></span>';
+    return '<div class="diem"><button class="hang" type="button" data-id="' + thoat(p.id) + '" aria-expanded="' + (!dangSua && !!moRong[p.id]) + '">' +
+      '<i class="cham c' + t.muc + '"></i><span class="ten">' + thoat(p.ten) + (hoiBo === p.id ? ' · bấm lần nữa để bỏ' : '') + '</span>' + phai + '</button>' +
+      (!dangSua && moRong[p.id] && tt ? chiTiet(p, ngay[j], t, j === 0 ? nay : null) : '') + '</div>';
   }).join('');
+  if (dangSua) html += form && form.loai === 'diem' ? '<div class="khung-form">' + htmlFormDiem() + '</div>' : '<button class="them" type="button" id="them-diem">+ Thêm điểm</button>';
+  el('ds').innerHTML = html;
 }
 function chiTiet(p, ngay, t, tuGio){
   var d = dl.diem[p.id], dong = [];
+  if (!d) return '';
   dl.gio.forEach(function(g, i){
     if (g.slice(0,10) !== ngay || (tuGio && g < tuGio) || +g.slice(11,13) % 3) return;
     var canh = C.mucGio(d.gio[i], d.giat[i], d.song[i]) > 0 ? ' canh' : '';
     dong.push('<span class="so">' + g.slice(11,13) + 'h</span><span>gió cấp <span class="so' + canh + '">' + C.capGio(d.gio[i]) + '</span> ' + C.tenHuong(d.huong[i]) +
-      '</span><span class="so' + canh + '">' + C.so(d.song[i],1) + ' m</span>');
+      '</span><span class="so' + canh + '">' + C.so(d.song[i] == null ? null : Math.round(d.song[i] * 10) / 10, 1) + ' m</span>');
   });
   return '<div class="chi-tiet">' +
     '<div>Gió tới <b>cấp ' + C.capGio(t.gio) + '</b>, giật <b>cấp ' + C.capGio(t.giat) + '</b>, mưa <b>' + C.so(t.mua,0) + ' mm</b></div>' +
@@ -213,23 +250,137 @@ function chiTiet(p, ngay, t, tuGio){
     '<a class="windy" href="https://www.windy.com/?waves,' + p.lat + ',' + p.lon + ',8" target="_blank" rel="noopener">Xem trên Windy</a></div>';
 }
 
-el('lammoi').addEventListener('click', taiSoLieu);
-el('tab').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; tuyenChon = b.getAttribute('data-t'); ghiKho(KHOA_TUYEN, tuyenChon); veTab(); ve(); });
+/* ---------- Form sửa ---------- */
+function oMa(){ return docKho(KHOA_MA) ? '' : '<label>Mã sửa<input id="f-ma" inputmode="numeric" autocomplete="off" value="' + thoat(form.ma || '') + '"></label>'; }
+function htmlFormDiem(){
+  var trong = C.tuyen(tuyenChon), coSan = C.cauHinh.diem.filter(function(p){ return !trong.some(function(x){ return x.id === p.id; }); });
+  return '<div class="form">' +
+    (coSan.length ? '<label>Điểm<select id="f-chon"><option value="">Điểm mới</option>' + coSan.map(function(p){
+      return '<option value="' + thoat(p.id) + '"' + (form.chon === p.id ? ' selected' : '') + '>' + thoat(p.ten) + '</option>'; }).join('') + '</select></label>' : '') +
+    (form.chon ? '' : '<label>Tên điểm<input id="f-ten" maxlength="40" value="' + thoat(form.ten || '') + '"></label>' +
+      '<label>Tọa độ ngoài biển<input id="f-toa" inputmode="decimal" autocomplete="off" placeholder="18.85, 105.90" value="' + thoat(form.toa || '') + '">' +
+      '<span class="goi">Google Maps: chạm giữ một điểm trên biển, chép dãy số hiện ra</span></label>') +
+    '<label>Đặt sau<select id="f-sau"><option value="">Đầu tuyến</option>' + trong.map(function(p, i){
+      var chon = form.sau != null ? form.sau === p.id : i === trong.length - 1;
+      return '<option value="' + thoat(p.id) + '"' + (chon ? ' selected' : '') + '>' + thoat(p.ten) + '</option>'; }).join('') + '</select></label>' +
+    oMa() + (loiForm ? '<div class="bao-loi">' + thoat(loiForm) + '</div>' : '') +
+    '<div class="nut-hang"><button type="button" class="nut phu" data-f="thoi">Thôi</button><button type="button" class="nut chinh" data-f="luu-diem"' + (dangLuu ? ' disabled' : '') + '>' + (dangLuu ? 'Đang lưu' : 'Thêm') + '</button></div></div>';
+}
+function veForm(){
+  el('ds').innerHTML = '<div class="form"><label>Tên tuyến<input id="f-ten" maxlength="30" value="' + thoat(form.ten || '') + '"></label>' +
+    '<label>Xuất phát<select id="f-dau">' + C.cauHinh.diem.map(function(p){
+      return '<option value="' + thoat(p.id) + '"' + ((form.dau || 'qng') === p.id ? ' selected' : '') + '>' + thoat(p.ten) + '</option>'; }).join('') + '</select></label>' +
+    oMa() + (loiForm ? '<div class="bao-loi">' + thoat(loiForm) + '</div>' : '') +
+    '<div class="nut-hang"><button type="button" class="nut phu" data-f="thoi">Thôi</button><button type="button" class="nut chinh" data-f="luu-tuyen"' + (dangLuu ? ' disabled' : '') + '>' + (dangLuu ? 'Đang lưu' : 'Tạo tuyến') + '</button></div></div>';
+}
+function docForm(){
+  ['ten','toa','ma'].forEach(function(k){ var o = el('f-' + k); if (o) form[k] = o.value; });
+  var s = el('f-sau'); if (s) form.sau = s.value; var c = el('f-chon'); if (c) form.chon = c.value; var d = el('f-dau'); if (d) form.dau = d.value;
+}
+/* Gửi cấu hình mới lên máy chủ */
+function luu(cauHinh, xong){
+  var ma = docKho(KHOA_MA) || (form && form.ma) || '';
+  if (!/^\d{4,8}$/.test(String(ma).trim())) { loiForm = 'Nhập mã sửa'; ve(); return; }
+  dangLuu = true; loiForm = ''; ve();
+  fetch(MAY_CHU + '/cau-hinh', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ma: String(ma).trim(), cauHinh: cauHinh})})
+    .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, ma: r.status, j: j}; }); })
+    .then(function(k){
+      dangLuu = false;
+      if (k.ma === 403) { try { localStorage.removeItem(KHOA_MA); } catch(e){} loiForm = 'Sai mã sửa'; ve(); return; }
+      if (!k.ok) { loiForm = k.j.loi || 'Không lưu được'; ve(); return; }
+      ghiKho(KHOA_MA, String(ma).trim());
+      form = null; hoiBo = null; hoiXoa = false;
+      if (xong) xong();
+      apCauHinh(k.j.cauHinh);
+    })
+    .catch(function(){ dangLuu = false; loiForm = 'Không kết nối được máy chủ'; ve(); });
+}
+function banSao(){ return JSON.parse(JSON.stringify(C.cauHinh)); }
+function maMoi(dau){ return dau + Date.now().toString(36); }
+
+function luuDiem(){
+  docForm();
+  var ch = banSao(), t = ch.tuyen.filter(function(x){ return x.id === tuyenChon; })[0], id;
+  if (form.chon) id = form.chon;
+  else {
+    var ten = (form.ten || '').trim(), toa = C.docToaDo(form.toa);
+    if (!ten) { loiForm = 'Nhập tên điểm'; ve(); return; }
+    if (!toa) { loiForm = 'Tọa độ chưa đúng, ví dụ 18.85, 105.90'; ve(); return; }
+    id = maMoi('d');
+    /* Kiểm điểm có số liệu sóng (nằm ngoài biển) trước khi lưu */
+    dangLuu = true; loiForm = ''; ve();
+    layJson('https://marine-api.open-meteo.com/v1/marine?latitude=' + toa.lat + '&longitude=' + toa.lon + '&models=ecmwf_wam&hourly=wave_height&forecast_days=1')
+      .then(function(m){
+        dangLuu = false;
+        if (!m.hourly || !m.hourly.wave_height.some(function(v){ return v != null; })) { loiForm = 'Điểm này không có số liệu sóng, chọn chỗ ra xa bờ hơn'; ve(); return; }
+        ch.diem.push({id:id, ten:ten, lat:toa.lat, lon:toa.lon}); chen(t, id); luu(ch);
+      }).catch(function(){ dangLuu = false; loiForm = 'Không kiểm được số liệu sóng, thử lại'; ve(); });
+    return;
+  }
+  chen(t, id); luu(ch);
+}
+function chen(t, id){
+  var i = form.sau ? t.diem.indexOf(form.sau) + 1 : (form.sau === '' ? 0 : t.diem.length);
+  t.diem.splice(i, 0, id);
+}
+
+/* ---------- Sự kiện ---------- */
+el('lammoi').addEventListener('click', function(){ taiCauHinh(); taiSoLieu(); });
+el('sua').addEventListener('click', function(){ dangSua = !dangSua; form = null; hoiBo = null; hoiXoa = false; loiForm = ''; veTab(); ve(); });
+el('tab').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-them-tuyen')) { form = {loai:'tuyen'}; loiForm = ''; ve(); return; }
+  tuyenChon = b.getAttribute('data-t'); ghiKho(KHOA_TUYEN, tuyenChon); form = null; hoiBo = null; hoiXoa = false; veTab(); ve();
+});
 el('bay').addEventListener('click', function(e){ var b = e.target.closest('.ngay'); if (!b) return; ngayChon = +b.getAttribute('data-j'); ve(); });
-/* Trong Telegram: mở link Windy bằng trình duyệt ngoài để iPhone chuyển sang app Windy (nếu đã cài) */
+el('ds').addEventListener('change', function(e){ if (e.target.id === 'f-chon') { docForm(); ve(); } });
 el('ds').addEventListener('click', function(e){
   var a = e.target.closest('a.windy'), w = window.Telegram && Telegram.WebApp;
-  if (a && w && w.initData) { e.preventDefault(); try { w.openLink(a.href); } catch (x) { location.href = a.href; } }
+  if (a && w && w.initData) { e.preventDefault(); try { w.openLink(a.href); } catch (x) { location.href = a.href; } return; }
+  if (e.target.closest('#them-diem')) { form = {loai:'diem'}; loiForm = ''; hoiBo = null; ve(); return; }
+  var f = e.target.closest('[data-f]');
+  if (f) {
+    var lam = f.getAttribute('data-f');
+    if (lam === 'thoi') { form = null; loiForm = ''; ve(); }
+    else if (lam === 'luu-diem') luuDiem();
+    else if (lam === 'luu-tuyen') {
+      docForm(); var ten = (form.ten || '').trim();
+      if (!ten) { loiForm = 'Nhập tên tuyến'; ve(); return; }
+      var ch = banSao(), id = maMoi('t');
+      ch.tuyen.push({id:id, ten:ten, diem:[form.dau || ch.diem[0].id]});
+      luu(ch, function(){ tuyenChon = id; ghiKho(KHOA_TUYEN, id); });
+    }
+    return;
+  }
+  var b = e.target.closest('.hang'); if (!b) return;
+  var id = b.getAttribute('data-id');
+  if (dangSua) {
+    if (hoiBo !== id) { hoiBo = id; ve(); return; }
+    var ch2 = banSao(), t = ch2.tuyen.filter(function(x){ return x.id === tuyenChon; })[0];
+    t.diem = t.diem.filter(function(d){ return d !== id; });
+    if (!t.diem.length) { hoiBo = null; loiForm = ''; ve(); return; }
+    luu(ch2);
+    return;
+  }
+  moRong[id] = !moRong[id]; ve();
 });
-el('ds').addEventListener('click', function(e){ var b = e.target.closest('.hang'); if (!b) return; var id = b.getAttribute('data-id'); moRong[id] = !moRong[id]; ve(); });
-document.addEventListener('visibilitychange', function(){ if (!document.hidden && (!dl || Date.now() - dl.luc > 3600000)) taiSoLieu(); });
+el('xoa-tuyen').addEventListener('click', function(){
+  if (!hoiXoa) { hoiXoa = true; ve(); return; }
+  var ch = banSao(); ch.tuyen = ch.tuyen.filter(function(t){ return t.id !== tuyenChon; });
+  luu(ch);
+});
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && (!dl || Date.now() - dl.luc > 3600000)) { taiCauHinh(); taiSoLieu(); } });
 
+/* ---------- Khởi động: hiện ngay bản lưu, rồi lấy tuyến + số liệu mới ---------- */
 (function(){
-  var t = docKho(KHOA_TUYEN); if (t === 'hcm' || t === 'ct') tuyenChon = t;
+  var t = docKho(KHOA_TUYEN); if (typeof t === 'string') tuyenChon = t;
+  var ch = docKho(KHOA_CH); C.datCauHinh(ch);
+  if (!C.TUYEN.some(function(x){ return x.id === tuyenChon; })) tuyenChon = C.TUYEN[0].id;
   veTab();
-  var luu = docKho(KHOA_DL); if (luu && luu.gio && luu.diem) { dl = luu; ve(); }
+  var luu0 = docKho(KHOA_DL); if (luu0 && luu0.gio && luu0.diem && luu0.khoa === C.khoaDiem()) { dl = luu0; ve(); }
   veChan();
   if (!dl || Date.now() - dl.luc > 3600000) taiSoLieu();
+  taiCauHinh();
 })();
 </script>
 </body>
