@@ -210,12 +210,17 @@ function chiTiet(p, ngay, t, tuGio){
   return '<div class="chi-tiet">' +
     '<div>Gió tới <b>cấp ' + C.capGio(t.gio) + '</b>, giật <b>cấp ' + C.capGio(t.giat) + '</b>, mưa <b>' + C.so(t.mua,0) + ' mm</b></div>' +
     (dong.length ? '<div class="gio-list">' + dong.join('') + '</div>' : '') +
-    '<a href="https://www.windy.com/?waves,' + p.lat + ',' + p.lon + ',8" target="_blank" rel="noopener">Xem trên Windy</a></div>';
+    '<a class="windy" href="https://www.windy.com/?waves,' + p.lat + ',' + p.lon + ',8" target="_blank" rel="noopener">Xem trên Windy</a></div>';
 }
 
 el('lammoi').addEventListener('click', taiSoLieu);
 el('tab').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; tuyenChon = b.getAttribute('data-t'); ghiKho(KHOA_TUYEN, tuyenChon); veTab(); ve(); });
 el('bay').addEventListener('click', function(e){ var b = e.target.closest('.ngay'); if (!b) return; ngayChon = +b.getAttribute('data-j'); ve(); });
+/* Trong Telegram: mở link Windy bằng trình duyệt ngoài để iPhone chuyển sang app Windy (nếu đã cài) */
+el('ds').addEventListener('click', function(e){
+  var a = e.target.closest('a.windy'), w = window.Telegram && Telegram.WebApp;
+  if (a && w && w.initData) { e.preventDefault(); try { w.openLink(a.href); } catch (x) { location.href = a.href; } }
+});
 el('ds').addEventListener('click', function(e){ var b = e.target.closest('.hang'); if (!b) return; var id = b.getAttribute('data-id'); moRong[id] = !moRong[id]; ve(); });
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && (!dl || Date.now() - dl.luc > 3600000)) taiSoLieu(); });
 
