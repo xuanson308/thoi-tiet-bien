@@ -365,7 +365,8 @@ function moBanDo(){
   napLeaflet(function(){
     if (!bd) {
       bd = L.map('bd-map', {zoomControl: true});
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 13, attribution: '© OpenStreetMap'}).addTo(bd);
+      /* Nền CARTO (OSM chặn tải ảnh nền khi trang chạy trong Telegram) */
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {subdomains: 'abcd', maxZoom: 13, attribution: '© OpenStreetMap © CARTO'}).addTo(bd);
       lopDiem = L.layerGroup().addTo(bd);
       bd.on('click', function(e){ chonCho(e.latlng.lat, e.latlng.lng); });
     }
