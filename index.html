@@ -108,6 +108,11 @@ a{color:var(--nhan);text-decoration:none;font-weight:600}
 .bd-tt.tot{color:var(--em)} .bd-tt.xau{color:var(--manh)}
 .bd-nut{width:100%;padding:13px;border-radius:12px;background:var(--nhan);color:var(--the);font-weight:600;font-size:16px}
 .bd-nut:disabled{opacity:.45}
+.goi-y{display:flex;flex-direction:column;max-height:34vh;overflow-y:auto;margin:0 -4px}
+.goi-y button{text-align:left;padding:11px 8px;border-radius:10px;font-size:15px}
+.goi-y button:active,.goi-y button:hover{background:var(--nen)}
+.goi-y small{color:var(--mo);font-size:12px;margin-left:6px}
+.bd-lai{align-self:center;color:var(--nhan);font-weight:600;font-size:14px;padding:4px}
 .leaflet-container{font-family:var(--font)}
 .xoa-tuyen{align-self:center;color:var(--manh);font-size:14px;font-weight:600;padding:8px}
 
@@ -353,7 +358,7 @@ function napLeaflet(xong){
   document.head.appendChild(s);
 }
 function moBanDo(){
-  bdChon = null; bdLoi = ''; el('bd').hidden = false; document.body.style.overflow = 'hidden';
+  bdChon = null; bdLoi = ''; bdTim = ''; el('bd').hidden = false; document.body.style.overflow = 'hidden';
   var tt = C.TUYEN.filter(function(t){ return t.id === tuyenChon; })[0];
   el('bd-tieude').textContent = 'Thêm điểm vào tuyến ' + (tt ? tt.ten : '');
   veDuoi();
@@ -398,17 +403,55 @@ function chonCho(lat, lon){
     .catch(function(){ if (bdChon !== dang) return; bdChon.kiem = 'loi'; veDuoi(); });
 }
 function chonCoSan(p){ bdChon = {lat: p.lat, lon: p.lon, ten: p.ten, id: p.id, kiem: 'tot'}; bdLoi = ''; datGhim(p.lat, p.lon); veDuoi(); }
+
+/* Tỉnh, cảng ven biển: tọa độ ngoài khơi đã kiểm có số liệu sóng. [tên hiện, tên gọi khác để tìm, lat, lon] */
+var TINH = [
+  ['Móng Cái','quang ninh',21.35,108.10],['Quảng Ninh (Hạ Long)','ha long cam pha co to',20.85,107.35],['Hải Phòng','cat hai do son',20.70,106.95],
+  ['Thái Bình','hung yen diem dien',20.45,106.80],['Nam Định','ninh binh thinh long hai hau',19.95,106.35],['Thanh Hóa','sam son nghi son',19.50,106.05],
+  ['Nghệ An','cua lo',18.85,105.90],['Hà Tĩnh','nghi xuan thach ha cua sot',18.40,106.10],['Vũng Áng','ha tinh ky anh son duong',18.10,106.55],
+  ['Quảng Bình (Đồng Hới)','dong hoi quang tri',17.55,106.85],['Quảng Trị (Cồn Cỏ)','con co cua viet',17.10,107.50],['Huế','thua thien hue thuan an chan may',16.80,107.70],
+  ['Đà Nẵng','tien sa',16.15,108.35],['Quảng Nam (Hội An)','hoi an da nang cu lao cham',15.85,108.55],['Quảng Ngãi','dung quat sa ky',15.45,109.00],
+  ['Lý Sơn','quang ngai',15.30,109.25],['Bình Định (Quy Nhơn)','quy nhon gia lai',13.75,109.35],['Phú Yên (Tuy Hòa)','tuy hoa dak lak dac lac',13.05,109.45],
+  ['Khánh Hòa (Nha Trang)','nha trang cam ranh van phong',12.20,109.35],['Ninh Thuận (Phan Rang)','phan rang khanh hoa',11.50,109.15],
+  ['Bình Thuận (Phan Thiết)','phan thiet mui ne lam dong',10.85,108.45],['Phú Quý','binh thuan lam dong',10.45,109.05],
+  ['Vũng Tàu','ba ria tp hcm ho chi minh sai gon cai mep',10.25,107.10],['Cần Giờ','tp hcm ho chi minh sai gon',10.30,106.95],['Côn Đảo','vung tau ba ria',8.70,106.60],
+  ['Tiền Giang (Gò Công)','go cong dong thap',10.25,106.85],['Bến Tre','vinh long',9.95,106.80],['Trà Vinh','vinh long duyen hai',9.55,106.60],
+  ['Cửa Định An (Cần Thơ)','can tho song hau',9.45,106.55],['Sóc Trăng','can tho tran de',9.35,106.35],['Bạc Liêu','ca mau',9.10,105.85],
+  ['Mũi Cà Mau','ca mau',8.40,104.75],['Kiên Giang (Rạch Giá)','rach gia an giang',9.95,104.85],['Phú Quốc','kien giang an giang',9.90,103.90],
+  ['Hà Tiên','kien giang an giang',10.25,104.35]];
+function boDau(s){ return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase().trim(); }
+var bdTim = '';
+function veGoiY(){
+  var q = boDau(bdTim), ds = [];
+  if (q) ds = TINH.map(function(x, i){ var a = boDau(x[0]), b = x[1]; var d = a.indexOf(q) === 0 ? 0 : a.indexOf(q) > 0 ? 1 : (' ' + b).indexOf(' ' + q) >= 0 ? 2 : -1; return {i: i, d: d}; })
+    .filter(function(x){ return x.d >= 0; }).sort(function(a, b){ return a.d - b.d; }).slice(0, 6);
+  var o = el('goi-y'); if (!o) return;
+  o.innerHTML = q && !ds.length ? '<div class="bd-goi">Không thấy, thử tên khác hoặc chạm vào bản đồ</div>' :
+    ds.map(function(x){ return '<button type="button" data-g="' + x.i + '">' + thoat(TINH[x.i][0]) + '</button>'; }).join('');
+}
+function chonTinh(i){
+  var x = TINH[i], lat = x[2], lon = x[3];
+  var gan = C.cauHinh.diem.filter(function(p){ return kc(p.lat, p.lon, lat, lon) < 10; })[0]; /* đã có điểm gần đó thì dùng lại */
+  if (gan) chonCoSan(gan);
+  else { bdChon = {lat: lat, lon: lon, ten: x[0].split(' (')[0], id: null, kiem: 'tot'}; bdLoi = ''; if (bd) datGhim(lat, lon); veDuoi(); }
+  if (bd) bd.setView([lat, lon], 8);
+}
+
 function veDuoi(){
   var tt = C.TUYEN.filter(function(t){ return t.id === tuyenChon; })[0] || {ten: ''}, h;
-  if (!bdChon) h = '<div class="bd-goi">Chạm vào chỗ trên biển muốn theo dõi.<br>Chấm xám là điểm có sẵn ở tuyến khác, chạm để dùng lại.</div>';
-  else {
+  if (!bdChon) {
+    h = '<input id="bd-tim" type="search" autocomplete="off" placeholder="Gõ tên tỉnh hoặc cảng, ví dụ Nghệ An" aria-label="Tìm tỉnh hoặc cảng" value="' + thoat(bdTim) + '">' +
+      '<div class="goi-y" id="goi-y"></div>' + (bdTim ? '' : '<div class="bd-goi">Hoặc chạm vào chỗ trên biển</div>');
+  } else {
     var kiem = {dang: ['', 'Đang kiểm số liệu sóng'], tot: ['tot', 'Có số liệu sóng'], xau: ['xau', 'Chỗ này không có số liệu sóng, chạm ra xa bờ hơn'], loi: ['xau', 'Không kiểm được, chạm lại']}[bdChon.kiem];
     h = (bdChon.id ? '<b>' + thoat(bdChon.ten) + '</b>' : '<input id="bd-ten" maxlength="40" aria-label="Tên điểm" value="' + thoat(bdChon.ten) + '">') +
       '<div class="bd-tt ' + kiem[0] + '">' + kiem[1] + '</div>' +
-      '<button type="button" class="bd-nut" id="bd-them"' + (bdChon.kiem !== 'tot' || dangLuu ? ' disabled' : '') + '>' + (dangLuu ? 'Đang lưu' : 'Thêm vào tuyến ' + thoat(tt.ten)) + '</button>';
+      '<button type="button" class="bd-nut" id="bd-them"' + (bdChon.kiem !== 'tot' || dangLuu ? ' disabled' : '') + '>' + (dangLuu ? 'Đang lưu' : 'Thêm vào tuyến ' + thoat(tt.ten)) + '</button>' +
+      '<button type="button" class="bd-lai" id="bd-lai">Chọn chỗ khác</button>';
   }
   if (bdLoi) h += '<div class="bao-loi">' + thoat(bdLoi) + '</div>';
   el('bd-duoi').innerHTML = h;
+  if (!bdChon) veGoiY();
 }
 function themDiem(){
   if (!bdChon || bdChon.kiem !== 'tot') return;
@@ -426,7 +469,16 @@ function themDiem(){
   luu(ch, function(){ dongBanDo(); }, function(s){ bdLoi = s; veDuoi(); });
 }
 el('bd-dong').addEventListener('click', dongBanDo);
-el('bd-duoi').addEventListener('click', function(e){ if (e.target.closest('#bd-them')) themDiem(); });
+el('bd-duoi').addEventListener('click', function(e){
+  if (e.target.closest('#bd-them')) { themDiem(); return; }
+  if (e.target.closest('#bd-lai')) { bdChon = null; bdLoi = ''; if (ghim) { bd.removeLayer(ghim); ghim = null; } veDuoi(); var o = el('bd-tim'); if (o) o.focus(); return; }
+  var g = e.target.closest('[data-g]'); if (g) chonTinh(+g.getAttribute('data-g'));
+});
+el('bd-duoi').addEventListener('input', function(e){
+  if (e.target.id !== 'bd-tim') return;
+  var coChu = !!bdTim; bdTim = e.target.value;
+  if (coChu !== !!bdTim) { veDuoi(); var o = el('bd-tim'); o.focus(); o.setSelectionRange(o.value.length, o.value.length); } else veGoiY();
+});
 
 /* ---------- Sự kiện ---------- */
 el('lammoi').addEventListener('click', function(){ taiCauHinh(); taiSoLieu(); });
